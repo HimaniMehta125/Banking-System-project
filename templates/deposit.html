@@ -1,0 +1,55 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>Deposit Money</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+<div class="container">
+
+
+<h1>💰 Deposit Money</h1>
+
+<div class="dashboard-box">
+
+    <div class="balance-card">
+        <h2>Add Money To Your Account</h2>
+        <p>Secure Banking Transaction</p>
+    </div>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input
+            type="number"
+            name="amount"
+            placeholder="Enter Deposit Amount"
+            required
+        >
+
+        <br>
+
+        <button type="submit">
+            💰 Deposit Now
+        </button>
+
+    </form>
+
+    <br>
+
+    <a href="/customer-dashboard/" class="logout-btn">
+        ← Back To Dashboard
+    </a>
+
+</div>
+
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Dashboard</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🏦 Customer Dashboard</h1>
+
+    <div class="dashboard-box">
+
+        <h2>Welcome, {{ request.user.username }}</h2>
+
+        <div class="balance-card">
+            <h1>₹ {{ account.balance }}</h1>
+            <p>Available Balance</p>
+        </div>
+
+        <div class="service-grid">
+
+            <a href="/profile/" class="service-card">
+                <div class="icon">👤</div>
+                <span>My Profile</span>
+            </a>
+
+            <a href="/deposit/" class="service-card">
+                <div class="icon">💰</div>
+                <span>Deposit</span>
+            </a>
+
+            <a href="/withdraw/" class="service-card">
+                <div class="icon">💸</div>
+                <span>Withdraw</span>
+            </a>
+
+            <a href="/transfer/" class="service-card">
+                <div class="icon">🔄</div>
+                <span>Transfer</span>
+            </a>
+
+            <a href="/history/" class="service-card">
+                <div class="icon">📜</div>
+                <span>History</span>
+            </a>
+
+        </div>
+
+    </div>
+
+    <br>
+
+   <a href="/logout/" class="logout-btn">🚪 Logout</a>
+
+</div>
+
+</body>
+</html>

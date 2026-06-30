@@ -1,0 +1,69 @@
+🏦 BANK MANAGEMENT SYSTEM - ALL URLs
+
+Home Page
+http://127.0.0.1:8000/
+
+Login Page
+http://127.0.0.1:8000/login/
+
+Signup Page
+http://127.0.0.1:8000/signup/
+
+Logout
+http://127.0.0.1:8000/logout/
+
+---
+
+CUSTOMER
+
+Customer Dashboard
+http://127.0.0.1:8000/customer-dashboard/
+
+Deposit Money
+http://127.0.0.1:8000/deposit/
+
+Withdraw Money
+http://127.0.0.1:8000/withdraw/
+
+Transfer Money
+http://127.0.0.1:8000/transfer/
+
+Transaction History
+http://127.0.0.1:8000/history/
+
+---
+
+MANAGER
+
+Manager Dashboard
+http://127.0.0.1:8000/manager-dashboard/
+
+---
+
+ADMIN
+
+Admin Dashboard
+http://127.0.0.1:8000/admin-dashboard/
+
+Pending Requests
+http://127.0.0.1:8000/pending-requests/
+
+---
+
+DYNAMIC URLs
+
+Approve Request
+http://127.0.0.1:8000/approve-request/1/
+
+Delete User
+http://127.0.0.1:8000/delete-user/1/
+
+Make Manager
+http://127.0.0.1:8000/make-manager/1/
+
+Make Customer
+http://127.0.0.1:8000/make-customer/1/
+
+NOTE:
+Dynamic URLs me "1" ki jagah actual User ID ya Account ID aati hai.
+Ye URLs normally buttons se open hote hain, manually use karne ki zarurat nahi hoti.

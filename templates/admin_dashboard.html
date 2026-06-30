@@ -1,0 +1,94 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+<div class="container">
+
+<h1>🛡️ Admin Dashboard</h1>
+<div class="dashboard-box">
+
+    <h3>Welcome Admin</h3>
+
+    <hr>
+
+    <h2>Dashboard Summary</h2>
+
+    <p><b>Total Users:</b> {{ total_users }}</p>
+    <p><b>Total Customers:</b> {{ total_customers }}</p>
+    <p><b>Total Managers:</b> {{ total_managers }}</p>
+    <p><b>Total Bank Balance:</b> ₹{{ total_balance }}</p>
+
+    <hr>
+
+    <h2>All Users</h2>
+
+    <table border="1">
+        <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Action</th>
+        </tr>
+
+        {% for user in users %}
+        <tr>
+            <td>{{ user.username }}</td>
+            <td>{{ user.email }}</td>
+
+            <td>
+                <a href="/delete-user/{{ user.id }}/">
+                    <button>Delete</button>
+                </a>
+
+               
+
+                <a href="/make-customer/{{ user.id }}/">
+                    <button>Customer</button>
+                </a>
+               
+                </a>
+            </td>
+
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+
+    <h2>Recent Transactions</h2>
+
+    <table border="1">
+        <tr>
+            <th>User</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Date</th>
+        </tr>
+
+        {% for t in recent_transactions %}
+        <tr>
+            <td>{{ t.account.user.username }}</td>
+            <td>{{ t.transaction_type }}</td>
+            <td>₹{{ t.amount }}</td>
+            <td>{{ t.date }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+        <a href="/pending-requests/">
+                    <button>Requests</button></a>
+  <a href="/logout/" class="logout-btn">🚪 Logout</a>
+
+</div>
+
+</div>
+
+</body>
+</html>

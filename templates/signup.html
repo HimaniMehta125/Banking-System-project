@@ -1,0 +1,76 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>Bank Signup</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+<div class="container">
+
+
+<h1>🏦 Create Bank Account</h1>
+
+<div class="dashboard-box">
+
+    <h2>Signup</h2>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="username"
+            placeholder="Enter Username"
+            required
+        >
+
+        <input
+            type="email"
+            name="email"
+            placeholder="Enter Email"
+            required
+        >
+
+        <input
+            type="password"
+            name="password"
+            placeholder="Enter Password"
+            required
+        >
+
+        <label><b>Select Role</b></label>
+
+        <select name="role" required>
+            <option value="customer">Customer</option>
+            <option value="manager">Manager</option>
+            <option value="admin">Admin</option>
+        </select>
+
+        <button type="submit">
+            Create Account
+        </button>
+
+    </form>
+
+    <br>
+
+    <p>Already have an account?</p>
+
+    <br>
+
+    <a href="/login/" class="logout-btn">
+        Login Here
+    </a>
+
+</div>
+
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Account Created</title>
+</head>
+<body>
+
+    <h1>Account Created Successfully</h1>
+
+    {% if role == 'manager' %}
+        <h3>
+            Your Manager Account Request has been submitted.
+            Please wait for Admin Approval.
+        </h3>
+    {% endif %}
+
+    {% if role == 'admin' %}
+        <h3>
+            Your Admin Account Request has been submitted.
+            Please wait for Approval.
+        </h3>
+    {% endif %}
+
+    <br>
+
+    <a href="/login/">
+        <button>Go To Login</button>
+    </a>
+
+</body>
+</html>
