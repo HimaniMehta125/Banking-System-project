@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Email Statement</title>
+</head>
+<body>
+
+    <h2>Email Statement Page</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label>Enter Email:</label>
+        <input type="email" name="email" required>
+
+        <button type="submit">Send Statement</button>
+    </form>
+
+</body>
+</html>

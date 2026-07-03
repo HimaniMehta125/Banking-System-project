@@ -1,0 +1,19 @@
+User clicks button
+        ↓
+email_statement()
+        ↓
+send_statement_email(account)
+        ↓
+PDF generate
+        ↓
+PDF save
+        ↓
+Email create
+        ↓
+PDF attach
+        ↓
+email.send()
+        ↓
+Gmail server
+        ↓
+User's inbox

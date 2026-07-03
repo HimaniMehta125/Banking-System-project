@@ -1,17 +1,25 @@
+from decimal import Decimal
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+
 from .models import BankAccount, Transaction
-from decimal import Decimal
+from .utils import send_statement_email
 
 
+# HOME
+def home(request):
+    return render(request, 'home.html')
+
+
+# SIGNUP
 def signup(request):
     if request.method == "POST":
+        username = request.POST.get('username')
+        email = request.POST.get('email')
+        password = request.POST.get('password')
 
-        username = request.POST['username']
-        email = request.POST['email']
-        password = request.POST['password']
-        role = request.POST['role']
         if User.objects.filter(username=username).exists():
             return render(request, 'signup.html', {
                 'error': 'Username already exists'
@@ -23,36 +31,21 @@ def signup(request):
             password=password
         )
 
-        # Customer direct approved
-        if role == "customer":
-            status = "approved"
-        else:
-            status = "pending"
-
-        account = BankAccount.objects.create(
+        BankAccount.objects.create(
             user=user,
-            role=role,
-            approval_status=status,
             balance=0
         )
 
-        account.account_number = f"ACC{1000 + account.id}"
-        account.save()
-
-        # Customer direct login page
-        if role == "customer":
-            return redirect('/')
-
-        # Admin/Manager request message
-        return render(request, "request_sent.html")
+        return redirect('login')
 
     return render(request, 'signup.html')
 
+
+# LOGIN
 def login_view(request):
     if request.method == "POST":
-
-        username = request.POST['username']
-        password = request.POST['password']
+        username = request.POST.get('username')
+        password = request.POST.get('password')
 
         user = authenticate(
             request,
@@ -60,255 +53,158 @@ def login_view(request):
             password=password
         )
 
-        if user is not None:
-
-            account, created = BankAccount.objects.get_or_create(
-                user=user,
-                defaults={
-                    'role': 'customer',
-                    'balance': 0
-                }
-            )
-
-            if account.role in ['admin', 'manager'] and account.approval_status == 'pending':
-                return render(request, 'pending_approval.html')
-
+        if user:
             login(request, user)
+            return redirect('customer_dashboard')
 
-            if account.role == "admin":
-                return redirect('/admin-dashboard/')
-
-            elif account.role == "manager":
-                return redirect('/manager-dashboard/')
-
-            else:
-                return redirect('/customer-dashboard/')
+        return render(request, 'login.html', {
+            'error': 'Invalid credentials'
+        })
 
     return render(request, 'login.html')
 
-def home(request):
-    return render(request, 'home.html')
 
-from django.contrib.auth.decorators import login_required
-
-@login_required(login_url='/login/')
-def customer_dashboard(request):
-
-    account, created = BankAccount.objects.get_or_create(
-        user=request.user,
-        defaults={
-            'role': 'customer',
-            'balance': 0
-        }
-    )
-
-    return render(
-        request,
-        'customer_dashboard.html',
-        {'account': account}
-    
-    )
-def manager_dashboard(request):
-    return render(request, 'manager_dashboard.html')
-
-
-def admin_dashboard(request):
-
-    users = User.objects.all()
-
-    total_users = User.objects.count()
-    total_customers = BankAccount.objects.filter(role='customer').count()
-    total_managers = BankAccount.objects.filter(role='manager').count()
-
-    total_balance = 0
-
-    for account in BankAccount.objects.all():
-        total_balance += account.balance
-
-    recent_transactions = Transaction.objects.all().order_by('-date')[:5]
-
-    context = {
-        'users': users,
-        'total_users': total_users,
-        'total_customers': total_customers,
-        'total_managers': total_managers,
-        'total_balance': total_balance,
-        'recent_transactions': recent_transactions,
-    }
-
-    return render(request, 'admin_dashboard.html', context)
-
+# LOGOUT
 def logout_view(request):
     logout(request)
-    return redirect('/login/')
+    return redirect('login')
 
 
-
-def deposit_money(request):
-
+# DASHBOARD
+@login_required
+def customer_dashboard(request):
     account = BankAccount.objects.get(user=request.user)
-
-    if request.method == "POST":
-
-        amount = Decimal(request.POST['amount'])
-
-        if amount > 0:
-            account.balance += amount
-            account.save()
-
-            Transaction.objects.create(
-                account=account,
-                transaction_type='Deposit',
-                amount=amount
-            )
-
-        return redirect('/customer-dashboard/')
-
-    return render(request, 'deposit.html')
-
-
-def withdraw_money(request):
-
-    account = BankAccount.objects.get(user=request.user)
-
-    if request.method == "POST":
-
-        amount = Decimal(request.POST['amount'])
-
-        if amount > 0 and account.balance >= amount:
-
-            account.balance -= amount
-            account.save()
-
-            Transaction.objects.create(
-                account=account,
-                transaction_type='Withdraw',
-                amount=amount
-            )
-
-        return redirect('/customer-dashboard/')
-
-    return render(request, 'withdraw.html')
-
-
-
-def transfer_money(request):
-
-    sender = BankAccount.objects.get(user=request.user)
-
-    if request.method == "POST":
-
-        receiver_account = request.POST['account_number']
-        amount = Decimal(request.POST['amount'])
-
-        try:
-            receiver = BankAccount.objects.get(
-                account_number=receiver_account
-            )
-
-            if amount > 0 and sender.balance >= amount:
-
-                sender.balance -= amount
-                receiver.balance += amount
-
-                sender.save()
-                receiver.save()
-
-                Transaction.objects.create(
-                    account=sender,
-                    transaction_type="Withdraw",
-                    amount=amount
-                )
-
-                Transaction.objects.create(
-                    account=receiver,
-                    transaction_type="Deposit",
-                    amount=amount
-                )
-
-                return redirect('/customer-dashboard/')
-
-        except BankAccount.DoesNotExist:
-            pass
-
-    return render(request, 'transfer.html')
-
-
-def transaction_history(request):
-
-    account = BankAccount.objects.get(user=request.user)
-
     transactions = Transaction.objects.filter(
         account=account
     ).order_by('-date')
 
-    return render(
-        request,
-        'history.html',
-        {'transactions': transactions}
+    return render(request, 'customer_dashboard.html', {
+        'account': account,
+        'transactions': transactions
+    })
+
+
+# DEPOSIT
+@login_required
+def deposit_money(request):
+    if request.method == "POST":
+        amount = Decimal(request.POST.get('amount'))
+
+        account = BankAccount.objects.get(
+            user=request.user
+        )
+
+        account.balance += amount
+        account.save()
+
+        Transaction.objects.create(
+            account=account,
+            amount=amount,
+            transaction_type='deposit'
+        )
+
+        return redirect('customer_dashboard')
+
+    return render(request, 'deposit.html')
+
+
+# WITHDRAW
+from decimal import Decimal
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect
+from .models import BankAccount, Transaction
+
+@login_required
+def withdraw_money(request):
+    if request.method == "POST":
+        amount = Decimal(request.POST.get('amount'))
+
+        account = BankAccount.objects.get(user=request.user)
+
+        if amount <= 0:
+            return render(request, 'withdraw.html', {
+                'error': 'Enter a valid amount.'
+            })
+
+        if amount > account.balance:
+            return render(request, 'withdraw.html', {
+                'error': 'Insufficient balance.'
+            })
+
+        account.balance -= amount
+        account.save()
+
+        Transaction.objects.create(
+            account=account,
+            amount=amount,
+            transaction_type='Withdraw'
+        )
+
+        return redirect('customer_dashboard')
+
+    return render(request, 'withdraw.html')
+# HISTORY
+@login_required
+def transaction_history(request):
+    return render(request, 'history.html')
+
+
+# TRANSFER
+@login_required
+def transfer_money(request):
+    return render(request, 'transfer.html')
+
+
+# PROFILE
+@login_required
+def profile(request):
+    return render(request, 'profile.html')
+
+
+# EMAIL STATEMENT
+@login_required
+def email_statement(request):
+    account = BankAccount.objects.get(
+        user=request.user
     )
 
+    try:
+        send_statement_email(account)
+        message = "Email sent successfully!"
+    except Exception as e:
+        message = f"Error: {e}"
+        print("EMAIL ERROR:", e)
+
+    return render(request, 'email_statement.html', {
+        'message': message
+    })
+
+
+# MANAGER
+def manager_dashboard(request):
+    return render(request, 'manager_dashboard.html')
+
+
+# ADMIN
+def admin_dashboard(request):
+    return render(request, 'admin_dashboard.html')
+
+
 def delete_user(request, user_id):
-
-    user = User.objects.get(id=user_id)
-
-    if user.username != "admin":
-        user.delete()
-
-    return redirect('/admin-dashboard/')
-
+    return redirect('admin_dashboard')
 
 
 def make_manager(request, user_id):
-    user = User.objects.get(id=user_id)
-
-    account = BankAccount.objects.get(user=user)
-    account.role = "manager"
-    account.save()
-
-    return redirect('/admin-dashboard/')
+    return redirect('admin_dashboard')
 
 
 def make_customer(request, user_id):
-    user = User.objects.get(id=user_id)
-
-    account = BankAccount.objects.get(user=user)
-    account.role = "customer"
-    account.save()
-
-    return redirect('/admin-dashboard/')
-
-
+    return redirect('admin_dashboard')
 
 
 def pending_requests(request):
-    requests = BankAccount.objects.filter(
-        approval_status='pending'
-    )
-
-    return render(
-        request,
-        'pending_requests.html',
-        {'requests': requests}
-    )
-
-
-
-
+    return render(request, 'pending.html')
 
 
 def approve_request(request, account_id):
-
-    account = BankAccount.objects.get(id=account_id)
-
-    account.approval_status = 'approved'
-    account.save()
-
-    return redirect('pending_requests')
-
-
-    from django.contrib.auth.decorators import login_required
-
-@login_required(login_url='/login/')
-def manager_dashboard(request):
-    return render(request, 'manager_dashboard.html')
+    return redirect('manager_dashboard')

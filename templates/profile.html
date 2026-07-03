@@ -1,4 +1,5 @@
 {% load static %}
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -9,24 +10,20 @@
 
 <div class="container">
 
+    <h1>👤 My Profile</h1>
+
     <div class="dashboard-box">
 
-        <h1>My Profile</h1>
-
-        <p><b>Username:</b> {{ request.user.username }}</p>
-
-        <p><b>Email:</b> {{ request.user.email }}</p>
-
-        <p><b>Account Number:</b> {{ account.account_number }}</p>
-
-        <p><b>Role:</b> {{ account.role }}</p>
-
-        <p><b>Balance:</b> ₹ {{ account.balance }}</p>
+        <h3>Username: {{ request.user.username }}</h3>
+        <h3>Email: {{ request.user.email }}</h3>
+        <h3>Account Number: {{ account.account_number }}</h3>
+        <h3>Role: {{ account.role }}</h3>
+        <h3>Balance: ₹{{ account.balance }}</h3>
 
         <br>
 
         <a href="/customer-dashboard/" class="logout-btn">
-            Back
+            Back to Dashboard
         </a>
 
     </div>
